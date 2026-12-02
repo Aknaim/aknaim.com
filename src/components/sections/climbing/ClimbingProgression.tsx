@@ -30,6 +30,18 @@ const LABEL_MIN_GAP = 10;
 
 const HOLD_TILTS = [-11, 7, -4, 12, -8, 5, -14, 9, -6, 10, -9, 3];
 
+/**
+ * Holds are a fixed rem size on a max-w-2xl panel, and neighbors are closer
+ * vertically than that size, so stacked centers still clip. Require a full
+ * sideways gap, sized for a panel a little under 42rem.
+ */
+const PANEL_WIDTH_REM = 40;
+const HOLD_SIZE_REM = 2.85;
+const HOLD_LAST_REM = 3.5;
+const HOLD_CLEAR_REM = 0.55;
+const HOLD_X_MIN = 16;
+const HOLD_X_MAX = 50;
+
 function routeY(index: number, count: number): number {
   const t = count <= 1 ? 0 : index / (count - 1);
   return HOLD_Y_BOTTOM - t * (HOLD_Y_BOTTOM - HOLD_Y_TOP);
@@ -38,6 +50,29 @@ function routeY(index: number, count: number): number {
 function holdX(index: number, count: number): number {
   const t = count <= 1 ? 0 : index / (count - 1);
   return HOLD_CENTER_X + Math.sin(t * Math.PI * 2.25) * HOLD_ZIG;
+}
+
+/** Push neighbors apart on X when the route sine leaves them stacked. */
+function separateHoldXs(xs: number[]): number[] {
+  const next = [...xs];
+  const count = next.length;
+  for (let pass = 0; pass < 4; pass += 1) {
+    let moved = false;
+    for (let i = 1; i < count; i += 1) {
+      const sizeA = i - 1 === count - 1 ? HOLD_LAST_REM : HOLD_SIZE_REM;
+      const sizeB = i === count - 1 ? HOLD_LAST_REM : HOLD_SIZE_REM;
+      const minDx = ((sizeA + sizeB) / 2 + HOLD_CLEAR_REM) / PANEL_WIDTH_REM * 100;
+      const dx = next[i] - next[i - 1];
+      if (Math.abs(dx) >= minDx) continue;
+      const dir = dx === 0 ? (i % 2 === 0 ? -1 : 1) : Math.sign(dx);
+      const shift = (minDx - Math.abs(dx)) / 2;
+      next[i - 1] = Math.min(HOLD_X_MAX, Math.max(HOLD_X_MIN, next[i - 1] - dir * shift));
+      next[i] = Math.min(HOLD_X_MAX, Math.max(HOLD_X_MIN, next[i] + dir * shift));
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return next;
 }
 
 /** Keep labels near their holds, with a light min-gap so titles don’t collide. */
@@ -77,13 +112,14 @@ function layoutMilestones(
 ): LaidOutMilestone[] {
   const count = timeline.length;
   const holdYs = timeline.map((_, index) => routeY(index, count));
+  const holdXs = separateHoldXs(timeline.map((_, index) => holdX(index, count)));
   const labelYs = spaceLabelYs(holdYs);
 
   return timeline.map((item, index) => ({
     item,
     index,
     isLast: index === count - 1,
-    holdX: holdX(index, count),
+    holdX: holdXs[index],
     holdY: holdYs[index],
     labelY: labelYs[index],
     src: holdSrcForMilestone(index, count),
