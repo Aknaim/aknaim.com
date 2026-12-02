@@ -19,6 +19,9 @@
   "observability": {
     "enabled": true
   },
+  "triggers": {
+    "crons": ["0 8 * * *"]
+  },
   "routes": [
     { "pattern": "aknaim.com", "custom_domain": true },
     { "pattern": "www.aknaim.com", "custom_domain": true }

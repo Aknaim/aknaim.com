@@ -10,11 +10,11 @@ export const CHESSCOM_PERCENTILES: Partial<
   "chesscom-aknaim": {
     bullet: 99.8,
     blitz: 99.8,
-    rapid: 99.8,
+    rapid: 99.9,
   },
   "chesscom-ablind": {
     bullet: 99.8,
-    blitz: 99.7,
+    blitz: 99.8,
     rapid: 99.9,
   },
 };

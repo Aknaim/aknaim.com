@@ -32,7 +32,7 @@ function pickBest(candidates: Array<TimeControlPeak | null>): TimeControlPeak | 
   return best;
 }
 
-/** Sticky peaks only — no live network on the Worker. */
+/** Repo snapshot. The chess page reads KV via readChessAccountPeaks and falls back here. */
 export function getChessAccountPeaks(): ChessAccountPeaks {
   return CHESS_ACCOUNT_PEAKS;
 }

@@ -6,6 +6,7 @@ export {
   peakGamesByAccount,
 } from "./games";
 export { getChessAccountPeaks, getChessPeaks } from "./fetch";
+export { readChessAccountPeaks } from "./peaks-store";
 export { TITLED_WINS } from "./titled-wins.data";
 export type {
   ChessAccount,

@@ -1,8 +1,8 @@
 import type { ChessAccountPeaks } from "./types";
 
 /**
- * Sticky peak ratings — avoid live Chess.com/Lichess fetches on Cloudflare Workers
- * (SSR subrequests / CPU limits). Refresh with: node scripts/refresh-chess-peaks.mjs
+ * Sticky peak ratings baked into the Worker. A nightly cron may store a higher
+ * rating in KV; the page prefers that and falls back to this file.
  */
 export const CHESS_ACCOUNT_PEAKS: ChessAccountPeaks = {
   "chesscom-aknaim": {
@@ -21,11 +21,11 @@ export const CHESS_ACCOUNT_PEAKS: ChessAccountPeaks = {
       gameUrl: "https://www.chess.com/game/live/147294832772",
     },
     rapid: {
-      rating: 2074,
+      rating: 2179,
       accountId: "chesscom-aknaim",
       sourceLabel: "Chess.com · Aknaim",
-      percentile: 99.8,
-      gameUrl: "https://www.chess.com/game/live/184919241872",
+      percentile: 99.9,
+      gameUrl: "https://www.chess.com/game/live/186695102430",
     },
   },
   "chesscom-ablind": {
@@ -40,7 +40,7 @@ export const CHESS_ACCOUNT_PEAKS: ChessAccountPeaks = {
       rating: 2203,
       accountId: "chesscom-ablind",
       sourceLabel: "Chess.com · ABlindChessPlayer",
-      percentile: 99.7,
+      percentile: 99.8,
       gameUrl: "https://www.chess.com/game/live/51500358803",
     },
     rapid: {
@@ -56,14 +56,14 @@ export const CHESS_ACCOUNT_PEAKS: ChessAccountPeaks = {
       rating: 2204,
       accountId: "lichess-aknaim",
       sourceLabel: "Lichess · Aknaim",
-      percentile: 91.2,
+      percentile: 92.1,
       gameUrl: "https://lichess.org/eio9Hf4B",
     },
     blitz: {
       rating: 2280,
       accountId: "lichess-aknaim",
       sourceLabel: "Lichess · Aknaim",
-      percentile: 94.2,
+      percentile: 94.6,
       gameUrl: "https://lichess.org/5skeYFt1",
     },
     rapid: {

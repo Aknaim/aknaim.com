@@ -1,15 +1,13 @@
 # Chess stats today + nightly production refresh
 
-**Status: parked plan** (do not implement yet).
+**Status: peak ratings ship on the Worker cron.** Titled wins stay a manual script.
 
-Today chess peaks and titled wins are generated offline into committed TypeScript data files and baked into the Worker at deploy—no live Chess.com/Lichess calls on Cloudflare. A nightly job would re-run those scripts, commit updates, and deploy so production stays fresh.
+`wrangler.jsonc` schedules `0 8 * * *` (08:00 UTC). After each OpenNext build, `scripts/install-worker-cron.mjs` attaches a `scheduled` handler to `.open-next/worker.js`. That handler calls `storeRefreshedChessPeaks`, which reads the public Chess.com and Lichess peak endpoints one at a time and writes KV key `chess-peaks` on `INTEREST_SETTINGS` only when at least one call succeeds. A higher rating replaces the cell. A lower or missing rating leaves it. Percentiles are not refreshed. `/chess` reads KV and falls back to `peaks.data.ts`.
 
 ## Todos
 
-- [ ] Teach `refresh-chess-peaks.mjs` to write `peaks.data.ts` (typed shape, preserve game URLs where available)
-- [ ] Add GitHub Actions cron: nightly peaks, weekly titled-wins scan, commit if changed
-- [ ] Wire Actions deploy with Cloudflare token secrets after successful data commit
-- [ ] Document chess refresh cadence and secrets in development-and-deployment / maintainer-snapshot
+- [x] Nightly peak ratings on the Worker, stored in KV, page falls back to `peaks.data.ts`
+- [ ] Titled wins stay manual (`scripts/scan-chess-titled-wins.mjs`). A full archive scan is too many calls for one Worker run.
 
 ## How it works today
 
@@ -63,9 +61,9 @@ flowchart LR
 
 Runtime path: [`getChessAccountPeaks()`](../../src/lib/chess/fetch.ts) / `TITLED_WINS` → [`src/app/chess/page.tsx`](../../src/app/chess/page.tsx).
 
-## Proposed nightly architecture (recommended)
+## Earlier idea, not used
 
-Keep the static-file model (fits Worker limits and your current “no auto-deploy for every push” preference can still apply). Add a **GitHub Actions cron** that owns the refresh + ship loop:
+A GitHub Actions job that rewrote the data files and redeployed the whole site was the first sketch. Peak ratings use the Worker cron described above instead. The diagram is kept as that sketch:
 
 ```mermaid
 flowchart TB

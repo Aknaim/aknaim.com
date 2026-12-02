@@ -3,7 +3,7 @@ import Image from "next/image";
 import { TitledWinsTable } from "@/components/sections/chess/TitledWinsTable";
 import {
   CHESS_ACCOUNTS,
-  getChessAccountPeaks,
+  readChessAccountPeaks,
   TITLED_WINS,
   type ChessTimeControl,
   type TimeControlPeak,
@@ -12,6 +12,9 @@ import {
 export const metadata: Metadata = {
   title: "Chess",
 };
+
+/** Re-read KV peaks about hourly. The cron writes them once a night. */
+export const revalidate = 3600;
 
 const TIME_CONTROLS: Array<{ key: ChessTimeControl; label: string }> = [
   { key: "bullet", label: "Bullet" },
@@ -76,8 +79,8 @@ function RatingCell({
   );
 }
 
-export default function ChessPage() {
-  const accountPeaks = getChessAccountPeaks();
+export default async function ChessPage() {
+  const accountPeaks = await readChessAccountPeaks();
 
   const titledAccountOptions = CHESS_ACCOUNTS.filter((account) =>
     TITLED_WINS.some((win) => win.accountId === account.id)
